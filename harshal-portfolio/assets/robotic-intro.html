@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harshal Joshi World — Robotic Tech Intro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      background: #03050a;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Fullscreen Intro Container */
+    #intro-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at center, #0c162c 0%, #020409 80%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      z-index: 9999;
+    }
+
+    #intro-stage.impact-shake {
+      animation: screenImpact 0.16s ease-out;
+    }
+
+    @keyframes screenImpact {
+      0% { transform: translate(0, 0); }
+      35% { transform: translate(0, 4px); }
+      70% { transform: translate(0, -2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .cyber-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #tech-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .circuit-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .circuit-line {
+      fill: none;
+      stroke: #0ea5e9;
+      stroke-width: 1.5;
+      stroke-dasharray: 180;
+      stroke-dashoffset: 180;
+      animation: pulseCircuit 2s linear infinite;
+    }
+
+    .circuit-line.pink {
+      stroke: #ec4899;
+      animation-delay: 0.8s;
+    }
+
+    @keyframes pulseCircuit {
+      0% { stroke-dashoffset: 360; opacity: 0.2; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.2; }
+    }
+
+    /* Live Terminal Kernel Feed (Top Left) */
+    .terminal-box {
+      position: absolute;
+      top: 22px;
+      left: 24px;
+      z-index: 5;
+      width: 310px;
+      background: rgba(6, 12, 24, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-left: 3px solid #38bdf8;
+      padding: 10px 12px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #7dd3fc;
+      line-height: 1.45;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .terminal-header {
+      color: #4ade80;
+      font-weight: bold;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* System Telemetry Bars (Top Right) */
+    .telemetry-box {
+      position: absolute;
+      top: 22px;
+      right: 24px;
+      z-index: 5;
+      width: 220px;
+      background: rgba(6, 12, 24, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-right: 3px solid #38bdf8;
+      padding: 10px 12px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #38bdf8;
+      pointer-events: none;
+    }
+
+    .bar-row { margin-top: 6px; }
+    .mini-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      margin-top: 3px;
+      overflow: hidden;
+    }
+    .mini-fill {
+      height: 100%;
+      background: #38bdf8;
+      animation: cpuWave 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes cpuWave {
+      0% { width: 45%; background: #38bdf8; }
+      100% { width: 98%; background: #4ade80; }
+    }
+
+    /* Phase 1: Robotic Cybernetic Eyes + HUD (Fast Opening) */
+    #hud-layer {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 1100px;
+      height: 520px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      transition: transform 0.65s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.45s ease-in;
+    }
+
+    #hud-layer.zoom-in {
+      transform: scale(6.8) translateX(-18%);
+      opacity: 0;
+    }
+
+    .robo-eye-unit {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .robo-bezel {
+      position: relative;
+      width: 192px;
+      height: 192px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #060b16 40%, #1e293b 82%, #090d16 100%);
+      border: 3px solid #334155;
+      box-shadow:
+        0 0 35px rgba(56, 189, 248, 0.3),
+        inset 0 0 25px #000,
+        0 0 0 6px rgba(15, 23, 42, 0.9),
+        0 0 0 8px rgba(56, 189, 248, 0.45);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Fast Snap-Open Metal Shutters */
+    .shutter-top, .shutter-bottom {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 52%;
+      background: repeating-linear-gradient(
+        45deg,
+        #0f172a,
+        #0f172a 8px,
+        #1e293b 8px,
+        #1e293b 16px
+      );
+      z-index: 8;
+      border-bottom: 2px solid #38bdf8;
+    }
+
+    .shutter-top {
+      top: 0;
+      animation: shutterOpenTop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .shutter-bottom {
+      bottom: 0;
+      border-bottom: none;
+      border-top: 2px solid #38bdf8;
+      animation: shutterOpenBottom 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shutterOpenTop {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-105%); }
+    }
+
+    @keyframes shutterOpenBottom {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(105%); }
+    }
+
+    .gear-ring-outer {
+      position: absolute;
+      width: 162px;
+      height: 162px;
+      border-radius: 50%;
+      border: 2px dashed #38bdf8;
+      animation: spinSlow 4.5s linear infinite;
+    }
+
+    .gear-ring-inner {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 3px dotted #f43f5e;
+      animation: spinCounter 3s linear infinite;
+    }
+
+    .aperture-core {
+      position: relative;
+      width: 94px;
+      height: 94px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #000 25%, #0284c7 52%, #0f172a 78%);
+      border: 2px solid #7dd3fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.85);
+      animation: apertureFocus 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes apertureFocus {
+      0% { transform: scale(0.92); }
+      100% { transform: scale(1.1); }
+    }
+
+    .sensor-pupil {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 10%, #38bdf8 45%, #ef4444 90%);
+      box-shadow: 0 0 18px #38bdf8, 0 0 30px #ef4444;
+    }
+
+    .sensor-pupil::before, .sensor-pupil::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .sensor-pupil::before {
+      width: 72px;
+      height: 1px;
+      top: 50%;
+      left: -19px;
+    }
+
+    .sensor-pupil::after {
+      width: 1px;
+      height: 72px;
+      left: 50%;
+      top: -19px;
+    }
+
+    .eye-laser-sweep {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #4ade80, #ffffff, #4ade80, transparent);
+      box-shadow: 0 0 14px #4ade80;
+      z-index: 6;
+      animation: laserScan 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes laserScan {
+      0% { top: 12%; }
+      100% { top: 88%; }
+    }
+
+    .scanner-box {
+      position: absolute;
+      width: 245px;
+      height: 245px;
+      border: 2px solid rgba(56, 189, 248, 0.7);
+      border-radius: 14px;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25), inset 0 0 20px rgba(244, 63, 94, 0.2);
+      pointer-events: none;
+      animation: hudPulse 0.8s infinite alternate;
+    }
+
+    .scanner-box::before {
+      content: "OPTIC_SENSOR_R // LOCKED";
+      position: absolute;
+      top: -22px;
+      left: 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #4ade80;
+    }
+
+    .counter-readout {
+      position: absolute;
+      bottom: -36px;
+      right: 8px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #38bdf8;
+      text-shadow: 0 0 12px #38bdf8;
+    }
+
+    .loading-bar-wrap {
+      position: absolute;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      color: #7dd3fc;
+      letter-spacing: 3px;
+    }
+
+    .loading-bar {
+      width: 240px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      margin-top: 6px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .loading-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80, #facc15);
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    /* Phase 3: Slower, Heavier Letter-by-Letter Pressure Slam Reveal */
+    #reveal-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 1rem;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(14, 165, 233, 0.18) 0%, rgba(15, 23, 42, 0.22) 50%, transparent 78%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    #reveal-stage.active {
+      opacity: 1;
+    }
+
+    .tech-badges {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: all 0.65s ease;
+    }
+
+    .tech-badges.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tech-pill {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      padding: 4px 12px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(15, 23, 42, 0.75);
+      color: #4ade80;
+      border-radius: 4px;
+      letter-spacing: 2px;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.25);
+    }
+
+    .word-line {
+      min-height: 1.3em;
+      margin: 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Slower, heavier individual letter drop & pressure bounce (0.52s) */
+    .char-slam {
+      display: inline-block;
+      opacity: 0;
+      transform-origin: bottom center;
+      animation: pressureLand 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pressureLand {
+      0% {
+        opacity: 0;
+        transform: translateY(-110px) scale(2.5, 2.5);
+        filter: blur(8px) brightness(2.2);
+      }
+      58% {
+        opacity: 1;
+        transform: translateY(7px) scale(1.26, 0.7);
+        filter: blur(0px) brightness(1.4);
+      }
+      80% {
+        transform: translateY(-3px) scale(0.95, 1.08);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1, 1);
+        filter: blur(0px) brightness(1);
+      }
+    }
+
+    .text-welcome .char-slam {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 8px;
+      color: #facc15;
+      text-shadow: 0 0 20px rgba(250, 204, 21, 0.75);
+    }
+
+    .text-to-the .char-slam {
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      font-weight: 500;
+      letter-spacing: 12px;
+      color: #cbd5e1;
+      text-shadow: 0 0 12px rgba(203, 213, 225, 0.5);
+    }
+
+    .text-main-world .char-slam {
+      font-size: clamp(2.1rem, 5.8vw, 4.6rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #38bdf8;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.95), 0 0 34px rgba(14, 165, 233, 0.85);
+    }
+
+    .green-flare {
+      width: 380px;
+      max-width: 85vw;
+      height: 3px;
+      margin-top: 14px;
+      background: radial-gradient(circle, #4ade80 0%, rgba(74, 222, 128, 0.45) 35%, transparent 75%);
+      box-shadow: 0 0 25px 6px rgba(74, 222, 128, 0.7);
+      opacity: 0;
+      transform: scaleX(0);
+      transition: all 0.75s ease-out;
+    }
+
+    .green-flare.show {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+    @keyframes spinCounter { 100% { transform: rotate(-360deg); } }
+    @keyframes hudPulse {
+      0% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.2); }
+      100% { box-shadow: 0 0 32px rgba(74, 222, 128, 0.45); }
+    }
+
+    @media (max-width: 720px) {
+      .terminal-box, .telemetry-box { display: none; }
+      #hud-layer {
+        height: 430px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding-bottom: 60px;
+      }
+      .robo-eye-unit { width: 130px; height: 130px; }
+      .robo-bezel { width: 104px; height: 104px; }
+      .gear-ring-outer { width: 88px; height: 88px; }
+      .gear-ring-inner { width: 72px; height: 72px; }
+      .aperture-core { width: 62px; height: 62px; }
+      .sensor-pupil { width: 25px; height: 25px; }
+      .scanner-box { width: 136px; height: 136px; }
+      .counter-readout { bottom: -30px; font-size: 1.1rem; }
+      .loading-bar-wrap { bottom: 20px; font-size: 10px; letter-spacing: 1px; }
+      .loading-bar { width: 190px; }
+      .text-welcome .char-slam { letter-spacing: 4px; }
+      .text-to-the .char-slam { letter-spacing: 6px; }
+      .text-main-world .char-slam { font-size: clamp(1.7rem, 8vw, 3rem); letter-spacing: 1px; }
+      .tech-badges { gap: 6px; margin-bottom: 12px; }
+      .tech-pill { font-size: 10px; padding: 4px 8px; letter-spacing: 1px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="intro-stage" role="dialog" aria-modal="true" aria-label="Robotic portfolio introduction" tabindex="-1">
+    <div class="cyber-grid"></div>
+    <canvas id="tech-canvas"></canvas>
+
+    <svg class="circuit-overlay" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path class="circuit-line" d="M 0 180 L 180 180 L 240 240 L 420 240" />
+      <path class="circuit-line pink" d="M 0 720 L 210 720 L 270 650 L 460 650" />
+      <path class="circuit-line" d="M 1440 220 L 1240 220 L 1180 290 L 1010 290" />
+      <path class="circuit-line pink" d="M 1440 690 L 1220 690 L 1150 610 L 980 610" />
+      <circle cx="420" cy="240" r="4" fill="#38bdf8" />
+      <circle cx="460" cy="650" r="4" fill="#ec4899" />
+      <circle cx="1010" cy="290" r="4" fill="#38bdf8" />
+      <circle cx="980" cy="610" r="4" fill="#ec4899" />
+    </svg>
+
+    <div class="terminal-box">
+      <div class="terminal-header">&gt;_ ROOT@HARSHAL-OS:~# ./boot.sh</div>
+      <div id="terminal-logs">Initializing cyber-kernel...</div>
+    </div>
+
+    <div class="telemetry-box">
+      <div>NEURAL_GPU // TENSOR_CORE</div>
+      <div class="bar-row">
+        <span>CPU_THREADS: 16 ACTIVE</span>
+        <div class="mini-bar"><div class="mini-fill"></div></div>
+      </div>
+      <div class="bar-row">
+        <span>AI_MODEL: CNN_LSTM_V2</span>
+        <div class="mini-bar"><div class="mini-fill" style="animation-delay: 0.4s;"></div></div>
+      </div>
+    </div>
+
+    <!-- Phase 1: Robotic Cybernetic Eyes + HUD -->
+    <div id="hud-layer">
+      <div class="robo-eye-unit">
+        <div class="robo-bezel">
+          <div class="shutter-top"></div>
+          <div class="shutter-bottom"></div>
+          <div class="eye-laser-sweep"></div>
+          <div class="gear-ring-outer"></div>
+          <div class="gear-ring-inner"></div>
+          <div class="aperture-core">
+            <div class="sensor-pupil"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="robo-eye-unit">
+        <div class="robo-bezel">
+          <div class="shutter-top"></div>
+          <div class="shutter-bottom"></div>
+          <div class="eye-laser-sweep" style="animation-delay: 0.3s;"></div>
+          <div class="gear-ring-outer"></div>
+          <div class="gear-ring-inner"></div>
+          <div class="aperture-core">
+            <div class="sensor-pupil"></div>
+          </div>
+        </div>
+        <div class="scanner-box">
+          <div class="counter-readout" id="scan-percent">00</div>
+        </div>
+      </div>
+
+      <div class="loading-bar-wrap">
+        <div>SYNCHRONIZING ROBOTIC OPTICS</div>
+        <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Phase 3: Letter-by-Letter Pressure Typing Reveal -->
+    <div id="reveal-stage">
+      <div class="tech-badges" id="tech-badges">
+        <span class="tech-pill">[ AI / ML ]</span>
+        <span class="tech-pill">[ FULL-STACK ]</span>
+        <span class="tech-pill">[ DEEP LEARNING ]</span>
+        <span class="tech-pill">[ CLOUD // 2026 ]</span>
+      </div>
+      <div class="word-line text-welcome" id="word-1"></div>
+      <div class="word-line text-to-the" id="word-2"></div>
+      <div class="word-line text-main-world" id="word-3"></div>
+      <div class="green-flare" id="green-flare"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('tech-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, stars = [], matrixDrops = [];
+    let warpSpeed = 1.2;
+    let warpActive = false;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      const columns = Math.floor(width / 26);
+      matrixDrops = Array.from({ length: columns }, () => Math.random() * -50);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function initStars() {
+      stars = Array.from({ length: 280 }, () => ({
+        x: (Math.random() - 0.5) * width * 2,
+        y: (Math.random() - 0.5) * height * 2,
+        z: Math.random() * width,
+        color: Math.random() > 0.3 ? '#38bdf8' : (Math.random() > 0.5 ? '#a855f7' : '#4ade80')
+      }));
+    }
+
+    const hexChars = ['0', '1', '0', '1', 'A', 'F', '7', '9', 'X', '#'];
+
+    function renderTechCanvas() {
+      ctx.fillStyle = warpActive ? 'rgba(3, 5, 10, 0.22)' : 'rgba(3, 5, 10, 0.32)';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.font = '13px "Share Tech Mono", monospace';
+      for (let i = 0; i < matrixDrops.length; i++) {
+        const text = hexChars[Math.floor(Math.random() * hexChars.length)];
+        ctx.fillStyle = i % 5 === 0 ? 'rgba(74, 222, 128, 0.26)' : 'rgba(56, 189, 248, 0.22)';
+        ctx.fillText(text, i * 26, matrixDrops[i] * 20);
+
+        if (matrixDrops[i] * 20 > height && Math.random() > 0.975) {
+          matrixDrops[i] = 0;
+        }
+        matrixDrops[i] += warpActive ? 1.8 : 0.7;
+      }
+
+      const cx = width / 2;
+      const cy = height / 2;
+      stars.forEach((s) => {
+        s.z -= warpSpeed;
+        if (s.z <= 1) {
+          s.x = (Math.random() - 0.5) * width * 2;
+          s.y = (Math.random() - 0.5) * height * 2;
+          s.z = width;
+        }
+
+        const sx = cx + (s.x / s.z) * (width * 0.45);
+        const sy = cy + (s.y / s.z) * (height * 0.45);
+        const px = cx + (s.x / (s.z + warpSpeed * 2.5)) * (width * 0.45);
+        const py = cy + (s.y / (s.z + warpSpeed * 2.5)) * (height * 0.45);
+
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = Math.max(1, (1 - s.z / width) * 3.2);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+      });
+
+      requestAnimationFrame(renderTechCanvas);
+    }
+
+    initStars();
+    renderTechCanvas();
+
+    let timers = [];
+
+    const bootMessages = [
+      '[OK] Optical Shutters Unlocked...',
+      '[OK] Dual Cybernetic Lenses Focused...',
+      '[OK] Socket 0x8F4 Connected...',
+      '[OK] Optic Hash Verified (99.9%)',
+      '[OK] Launching HARSHAL_JOSHI_WORLD.exe...'
+    ];
+
+    function runTerminalLogs() {
+      const logEl = document.getElementById('terminal-logs');
+      logEl.innerHTML = '';
+      bootMessages.forEach((msg, i) => {
+        const t = setTimeout(() => {
+          logEl.innerHTML += `<div>${msg}</div>`;
+        }, i * 480);
+        timers.push(t);
+      });
+    }
+
+    function typeWithPressure(containerEl, text, charDelay, shakeOnLand = false, onComplete = null) {
+      containerEl.innerHTML = '';
+      const chars = text.split('');
+      const stage = document.getElementById('intro-stage');
+
+      chars.forEach((char, idx) => {
+        const t = setTimeout(() => {
+          const span = document.createElement('span');
+          span.className = 'char-slam';
+
+          if (char === ' ') {
+            span.innerHTML = '&nbsp;';
+            containerEl.appendChild(span);
+          } else {
+            span.textContent = hexChars[Math.floor(Math.random() * hexChars.length)];
+            containerEl.appendChild(span);
+            // Slightly longer cipher decode flash so each letter is clearly visible
+            const decodeT = setTimeout(() => {
+              span.textContent = char;
+            }, 145);
+            timers.push(decodeT);
+          }
+
+          if (shakeOnLand && char !== ' ') {
+            const shakeTimer = setTimeout(() => {
+              stage.classList.remove('impact-shake');
+              void stage.offsetWidth;
+              stage.classList.add('impact-shake');
+            }, 280);
+            timers.push(shakeTimer);
+          }
+
+          if (idx === chars.length - 1 && onComplete) {
+            // Smooth pause between lines
+            const doneTimer = setTimeout(onComplete, 520);
+            timers.push(doneTimer);
+          }
+        }, idx * charDelay);
+
+        timers.push(t);
+      });
+    }
+
+    function startSequence() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      window.parent.postMessage('portfolio-intro-started', '*');
+
+      const hud = document.getElementById('hud-layer');
+      const percentEl = document.getElementById('scan-percent');
+      const fillEl = document.getElementById('loading-fill');
+      const revealStage = document.getElementById('reveal-stage');
+      const badges = document.getElementById('tech-badges');
+      const w1 = document.getElementById('word-1');
+      const w2 = document.getElementById('word-2');
+      const w3 = document.getElementById('word-3');
+      const flare = document.getElementById('green-flare');
+
+      document.querySelectorAll('.shutter-top, .shutter-bottom').forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+
+      hud.classList.remove('zoom-in');
+      revealStage.classList.remove('active');
+      badges.classList.remove('show');
+      w1.innerHTML = '';
+      w2.innerHTML = '';
+      w3.innerHTML = '';
+      flare.classList.remove('show');
+      warpSpeed = 1.2;
+      warpActive = false;
+
+      runTerminalLogs();
+
+      // Fast 0 -> 100% counter in ~1.6 seconds
+      let count = 0;
+      const counterInterval = setInterval(() => {
+        count += Math.floor(Math.random() * 8) + 6;
+        if (count >= 100) {
+          count = 100;
+          clearInterval(counterInterval);
+        }
+        percentEl.textContent = count < 10 ? '0' + count : count;
+        fillEl.style.width = count + '%';
+      }, 55);
+      timers.push(counterInterval);
+
+      // 1.7s: Fast Zoom into robotic eye + High-Speed Hyperspace Warp
+      timers.push(setTimeout(() => {
+        hud.classList.add('zoom-in');
+        warpActive = true;
+        warpSpeed = 52;
+      }, 1700));
+
+      // 2.8s: Reveal Tech Badges + Slower Letter-by-Letter Pressure Text
+      timers.push(setTimeout(() => {
+        warpSpeed = 3.5;
+        warpActive = false;
+        revealStage.classList.add('active');
+        badges.classList.add('show');
+
+        typeWithPressure(w1, 'WELCOME', 120, true, () => {
+          typeWithPressure(w2, 'TO THE', 120, false, () => {
+            typeWithPressure(w3, 'HARSHAL JOSHI WORLD', 105, true, () => {
+              flare.classList.add('show');
+              const finishTimer = setTimeout(() => {
+                window.parent.postMessage('portfolio-intro-complete', '*');
+              }, 1100);
+              timers.push(finishTimer);
+            });
+          });
+        });
+      }, 2800));
+    }
+
+    window.addEventListener('DOMContentLoaded', startSequence);
+  </script>
+</body>
+</html>
